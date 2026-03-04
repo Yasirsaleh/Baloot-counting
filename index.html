@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>حاسبة بلوت</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html {
+            min-height: 100vh;
+            background: #bcc3cb;
+        }
+        body {
+            min-height: 100vh;
+            background: #d5d8dc;
+            font-family: 'Tajawal', sans-serif;
+            direction: rtl;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+        }
+
+        .top-section {
+            background: #d5d8dc;
+            padding: 28px 20px 18px;
+            flex-shrink: 0;
+        }
+
+        .team-names {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .team-name {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1a1a2e;
+            width: 40%;
+            text-align: center;
+        }
+
+        .spacer { width: 20%; text-align: center; }
+
+        .inputs-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .score-input {
+            width: 40%;
+            padding: 12px 10px;
+            background: #fff;
+            border: 2px solid #bbb;
+            border-radius: 8px;
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+            font-family: 'Tajawal', sans-serif;
+            outline: none;
+            color: #1a1a2e;
+            -moz-appearance: textfield;
+        }
+        .score-input::-webkit-outer-spin-button,
+        .score-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-record {
+            padding: 12px 50px;
+            background: #2ab09c;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 22px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: transform 0.1s;
+        }
+        .btn-record:active { transform: scale(0.96); }
+
+        .score-table {
+            flex: 1;
+            background: #f0f0f0;
+            margin: 0 20px 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 300px;
+            border: 1px solid #ccc;
+        }
+
+        .scores-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+        }
+
+        .col {
+            flex: 1;
+        }
+        .col-a {
+            border-left: 2px solid #ccc;
+        }
+
+        .score-cell {
+            padding: 10px 0;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+
+        .totals-row {
+            display: flex;
+            border-top: 3px dashed #999;
+            background: #e8e8e8;
+            flex-shrink: 0;
+        }
+
+        .total-cell {
+            flex: 1;
+            padding: 12px 0;
+            text-align: center;
+            font-size: 26px;
+            font-weight: 900;
+            color: #1a1a2e;
+        }
+        .total-cell-a {
+            border-left: 2px solid #ccc;
+        }
+
+        .undo-row {
+            padding: 0 16px 16px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-undo {
+            padding: 10px 36px;
+            background: #e74c3c;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: transform 0.1s;
+        }
+        .btn-undo:active { transform: scale(0.96); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+        .modal-overlay.hidden { display: none; }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 36px 40px;
+            text-align: center;
+            max-width: 320px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-icon { font-size: 56px; margin-bottom: 12px; }
+        .modal-title { font-size: 24px; font-weight: 900; color: #1a1a2e; margin-bottom: 8px; }
+        .modal-score { font-size: 18px; color: #666; margin-bottom: 24px; }
+
+        .btn-ok {
+            padding: 12px 48px;
+            background: #2ab09c;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Section -->
+    <div class="top-section">
+        <div class="team-names">
+            <div class="team-name">لنا</div>
+            <div class="spacer"></div>
+            <div class="team-name">لهم</div>
+        </div>
+        <div class="inputs-row">
+            <input type="number" inputmode="numeric" id="inputA" class="score-input" />
+            <div class="spacer"></div>
+            <input type="number" inputmode="numeric" id="inputB" class="score-input" />
+        </div>
+        <div class="btn-row">
+            <button class="btn-record" onclick="record()">سجّل</button>
+        </div>
+    </div>
+
+    <!-- Score Table -->
+    <div class="score-table">
+        <div class="scores-list" id="scoresList">
+            <div class="col col-a" id="colA"></div>
+            <div class="col" id="colB"></div>
+        </div>
+        <div class="totals-row" id="totalsRow" style="display:none;">
+            <div class="total-cell total-cell-a" id="totalA">0</div>
+            <div class="total-cell" id="totalB">0</div>
+        </div>
+    </div>
+
+    <!-- Undo Button -->
+    <div class="undo-row" id="undoRow" style="display:none;">
+        <button class="btn-undo" onclick="undo()">حذف آخر نتيجة</button>
+    </div>
+
+    <!-- Winner Modal -->
+    <div class="modal-overlay hidden" id="winnerModal">
+        <div class="modal-box">
+            <div class="modal-icon">🏆</div>
+            <div class="modal-title" id="winnerText"></div>
+            <div class="modal-score" id="winnerScore"></div>
+            <button class="btn-ok" onclick="newGame()">موافق</button>
+        </div>
+    </div>
+
+    <script>
+        const WINNING = 152;
+        let scores = [];
+
+        const $inputA = document.getElementById('inputA');
+        const $inputB = document.getElementById('inputB');
+        const $colA = document.getElementById('colA');
+        const $colB = document.getElementById('colB');
+        const $totalA = document.getElementById('totalA');
+        const $totalB = document.getElementById('totalB');
+        const $totalsRow = document.getElementById('totalsRow');
+        const $undoRow = document.getElementById('undoRow');
+        const $scoresList = document.getElementById('scoresList');
+        const $winnerModal = document.getElementById('winnerModal');
+        const $winnerText = document.getElementById('winnerText');
+        const $winnerScore = document.getElementById('winnerScore');
+
+        // Enter key support
+        $inputA.addEventListener('keydown', e => { if (e.key === 'Enter') record(); });
+        $inputB.addEventListener('keydown', e => { if (e.key === 'Enter') record(); });
+
+        function getTotals() {
+            let a = 0, b = 0;
+            scores.forEach(s => { a += s.a; b += s.b; });
+            return { a, b };
+        }
+
+        function render() {
+            $colA.innerHTML = '';
+            $colB.innerHTML = '';
+            scores.forEach(s => {
+                const cellA = document.createElement('div');
+                cellA.className = 'score-cell';
+                cellA.textContent = s.a;
+                $colA.appendChild(cellA);
+
+                const cellB = document.createElement('div');
+                cellB.className = 'score-cell';
+                cellB.textContent = s.b;
+                $colB.appendChild(cellB);
+            });
+
+            const { a, b } = getTotals();
+            $totalA.textContent = a;
+            $totalB.textContent = b;
+            $totalsRow.style.display = scores.length > 0 ? 'flex' : 'none';
+            $undoRow.style.display = scores.length > 0 ? 'flex' : 'none';
+
+            // Scroll to bottom
+            $scoresList.scrollTop = $scoresList.scrollHeight;
+        }
+
+        function record() {
+            const a = parseInt($inputA.value);
+            const b = parseInt($inputB.value);
+            if (isNaN(a) || isNaN(b)) return;
+
+            scores.push({ a, b });
+            $inputA.value = '';
+            $inputB.value = '';
+            $inputA.focus();
+
+            render();
+
+            const totals = getTotals();
+            if (totals.a >= WINNING || totals.b >= WINNING) {
+                if (totals.a > totals.b) {
+                    showWinner('لنا', totals);
+                } else if (totals.b > totals.a) {
+                    showWinner('لهم', totals);
+                }
+            }
+        }
+
+        function undo() {
+            if (scores.length === 0) return;
+            scores.pop();
+            render();
+        }
+
+        function showWinner(winner, totals) {
+            $winnerText.textContent = 'الفائز: ' + winner;
+            $winnerScore.textContent = totals.a + ' - ' + totals.b;
+            $winnerModal.classList.remove('hidden');
+            $undoRow.style.display = 'none';
+        }
+
+        function newGame() {
+            scores = [];
+            $winnerModal.classList.add('hidden');
+            render();
+        }
+    </script>
+</body>
+</html>
